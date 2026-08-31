@@ -1,0 +1,631 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Tic Tac Toe</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#050509;
+    color:white;
+    font-family:Arial,sans-serif;
+    overflow:hidden;
+}
+
+/* BACKGROUND */
+body::before{
+    content:"";
+    position:fixed;
+    width:500px;
+    height:500px;
+    background:radial-gradient(circle,#ff00cc55,transparent 65%);
+    top:-180px;
+    left:-180px;
+}
+
+body::after{
+    content:"";
+    position:fixed;
+    width:500px;
+    height:500px;
+    background:radial-gradient(circle,#00ffff44,transparent 65%);
+    bottom:-200px;
+    right:-180px;
+}
+
+.game{
+    position:relative;
+    z-index:2;
+    width:95%;
+    max-width:430px;
+    padding:24px;
+    border:1px solid #ffffff18;
+    border-radius:30px;
+    background:#0c0c14dd;
+    box-shadow:
+        0 0 50px #000,
+        inset 0 0 40px #ffffff05;
+}
+
+/* HEADER */
+
+.top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:22px;
+}
+
+.logo{
+    font-size:22px;
+    font-weight:900;
+    letter-spacing:2px;
+}
+
+.logo span{
+    color:#00ffff;
+    text-shadow:0 0 15px #00ffff;
+}
+
+.menu{
+    width:42px;
+    height:42px;
+    border-radius:14px;
+    border:1px solid #ffffff15;
+    background:#ffffff08;
+    color:white;
+    font-size:20px;
+}
+
+/* SCORE */
+
+.score{
+    display:flex;
+    gap:12px;
+    margin-bottom:22px;
+}
+
+.card{
+    flex:1;
+    padding:15px;
+    border-radius:18px;
+    background:#ffffff07;
+    border:1px solid #ffffff12;
+    text-align:center;
+}
+
+.card small{
+    color:#888;
+    display:block;
+    margin-bottom:6px;
+}
+
+.card strong{
+    font-size:30px;
+}
+
+.xScore strong{
+    color:#00ffff;
+    text-shadow:0 0 15px #00ffff;
+}
+
+.oScore strong{
+    color:#ff00cc;
+    text-shadow:0 0 15px #ff00cc;
+}
+
+/* TURN */
+
+.turnBox{
+    text-align:center;
+    margin-bottom:18px;
+}
+
+.turn{
+    display:inline-block;
+    padding:9px 18px;
+    border-radius:30px;
+    background:#ffffff08;
+    border:1px solid #ffffff12;
+    font-size:14px;
+    color:#aaa;
+}
+
+/* BOARD */
+
+.board{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+}
+
+.cell{
+    aspect-ratio:1;
+    border:none;
+    border-radius:22px;
+    background:
+        linear-gradient(145deg,#171722,#0b0b12);
+    border:1px solid #ffffff12;
+    color:white;
+    font-size:55px;
+    font-weight:900;
+    cursor:pointer;
+    position:relative;
+    transition:.2s;
+}
+
+.cell:hover{
+    transform:translateY(-3px);
+    border-color:#ffffff40;
+    background:#181824;
+}
+
+/* X */
+
+.cell.x{
+    color:#00ffff;
+    text-shadow:
+        0 0 8px #00ffff,
+        0 0 25px #00ffff,
+        0 0 50px #00ffff;
+    animation:pop .25s ease;
+}
+
+/* O */
+
+.cell.o{
+    color:#ff00cc;
+    text-shadow:
+        0 0 8px #ff00cc,
+        0 0 25px #ff00cc,
+        0 0 50px #ff00cc;
+    animation:pop .25s ease;
+}
+
+@keyframes pop{
+    0%{
+        transform:scale(.4);
+    }
+    80%{
+        transform:scale(1.15);
+    }
+    100%{
+        transform:scale(1);
+    }
+}
+
+/* WIN */
+
+.cell.win{
+    background:linear-gradient(145deg,#00ffff22,#ff00cc22);
+    animation:win .5s infinite alternate;
+}
+
+@keyframes win{
+    from{
+        box-shadow:0 0 10px #00ffff;
+    }
+    to{
+        box-shadow:
+            0 0 25px #00ffff,
+            inset 0 0 20px #ff00cc55;
+    }
+}
+
+/* MESSAGE */
+
+.message{
+    height:45px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:18px;
+    font-weight:bold;
+    margin-top:12px;
+}
+
+/* BUTTONS */
+
+.buttons{
+    display:flex;
+    gap:10px;
+    margin-top:8px;
+}
+
+.btn{
+    flex:1;
+    padding:14px;
+    border:none;
+    border-radius:16px;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    background:#ffffff09;
+    border:1px solid #ffffff15;
+    transition:.2s;
+}
+
+.btn:hover{
+    transform:translateY(-2px);
+}
+
+.new{
+    background:linear-gradient(135deg,#00ffff,#0077ff);
+    color:#020207;
+}
+
+.reset{
+    background:#ffffff08;
+}
+
+/* 7 COLORS */
+
+.colors{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin-top:20px;
+}
+
+.color{
+    width:24px;
+    height:24px;
+    border-radius:50%;
+    cursor:pointer;
+    border:2px solid transparent;
+    transition:.2s;
+}
+
+.color:hover{
+    transform:scale(1.2);
+}
+
+.color.active{
+    border-color:white;
+    transform:scale(1.2);
+}
+
+.c1{background:#ff0055}
+.c2{background:#ff8800}
+.c3{background:#ffee00}
+.c4{background:#00ff88}
+.c5{background:#00ccff}
+.c6{background:#7733ff}
+.c7{background:#ff00cc}
+
+.footer{
+    text-align:center;
+    margin-top:18px;
+    color:#555;
+    font-size:11px;
+    letter-spacing:1px;
+}
+
+/* MOBILE */
+
+@media(max-width:380px){
+
+    .game{
+        padding:18px;
+    }
+
+    .cell{
+        font-size:43px;
+        border-radius:18px;
+    }
+
+    .logo{
+        font-size:18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <div class="top">
+        <div class="logo">
+            NEON <span>XO</span>
+        </div>
+
+        <button class="menu">?</button>
+    </div>
+
+    <div class="score">
+
+        <div class="card xScore">
+            <small>PLAYER X</small>
+            <strong id="scoreX">0</strong>
+        </div>
+
+        <div class="card oScore">
+            <small>PLAYER O</small>
+            <strong id="scoreO">0</strong>
+        </div>
+
+    </div>
+
+    <div class="turnBox">
+        <div class="turn" id="turn">
+            ? PLAYER X TURN
+        </div>
+    </div>
+
+    <div class="board">
+
+        <button class="cell" onclick="move(0)"></button>
+        <button class="cell" onclick="move(1)"></button>
+        <button class="cell" onclick="move(2)"></button>
+
+        <button class="cell" onclick="move(3)"></button>
+        <button class="cell" onclick="move(4)"></button>
+        <button class="cell" onclick="move(5)"></button>
+
+        <button class="cell" onclick="move(6)"></button>
+        <button class="cell" onclick="move(7)"></button>
+        <button class="cell" onclick="move(8)"></button>
+
+    </div>
+
+    <div class="message" id="message"></div>
+
+    <div class="buttons">
+        <button class="btn new" onclick="newGame()">
+            ? NEW GAME
+        </button>
+
+        <button class="btn reset" onclick="resetGame()">
+            RESET
+        </button>
+    </div>
+
+    <div class="colors">
+
+        <div class="color c1 active"
+             onclick="setColor('#ff0055',this)"></div>
+
+        <div class="color c2"
+             onclick="setColor('#ff8800',this)"></div>
+
+        <div class="color c3"
+             onclick="setColor('#ffee00',this)"></div>
+
+        <div class="color c4"
+             onclick="setColor('#00ff88',this)"></div>
+
+        <div class="color c5"
+             onclick="setColor('#00ccff',this)"></div>
+
+        <div class="color c6"
+             onclick="setColor('#7733ff',this)"></div>
+
+        <div class="color c7"
+             onclick="setColor('#ff00cc',this)"></div>
+
+    </div>
+
+    <div class="footer">
+        SELECT YOUR COLOR • PLAY • WIN
+    </div>
+
+</div>
+
+<script>
+
+let cells = document.querySelectorAll(".cell");
+
+let board = ["","","","","","","","",""];
+
+let player = "X";
+
+let gameOver = false;
+
+let scoreX = 0;
+let scoreO = 0;
+
+let color = "#ff0055";
+
+const wins = [
+
+    [0,1,2],
+    [3,4,5],
+    [6,7,8],
+
+    [0,3,6],
+    [1,4,7],
+    [2,5,8],
+
+    [0,4,8],
+    [2,4,6]
+
+];
+
+
+/* MOVE */
+
+function move(index){
+
+    if(board[index] !== "" || gameOver){
+        return;
+    }
+
+    board[index] = player;
+
+    cells[index].textContent = player;
+
+    cells[index].classList.add(
+        player === "X" ? "x" : "o"
+    );
+
+    checkWinner();
+}
+
+
+/* WINNER */
+
+function checkWinner(){
+
+    for(let combination of wins){
+
+        let a = combination[0];
+        let b = combination[1];
+        let c = combination[2];
+
+        if(
+            board[a] !== "" &&
+            board[a] === board[b] &&
+            board[a] === board[c]
+        ){
+
+            gameOver = true;
+
+            combination.forEach(index=>{
+                cells[index].classList.add("win");
+            });
+
+            document.getElementById("message").textContent =
+                "?? PLAYER " + player + " WINS!";
+
+            if(player === "X"){
+
+                scoreX++;
+
+                document.getElementById("scoreX")
+                .textContent = scoreX;
+
+            }else{
+
+                scoreO++;
+
+                document.getElementById("scoreO")
+                .textContent = scoreO;
+
+            }
+
+            document.getElementById("turn")
+            .textContent = "?? GAME WON";
+
+            return;
+        }
+    }
+
+
+    /* DRAW */
+
+    if(!board.includes("")){
+
+        gameOver = true;
+
+        document.getElementById("message")
+        .textContent = "?? DRAW GAME";
+
+        document.getElementById("turn")
+        .textContent = "GAME OVER";
+
+        return;
+    }
+
+
+    /* CHANGE PLAYER */
+
+    player = player === "X" ? "O" : "X";
+
+    document.getElementById("turn")
+    .textContent =
+        "? PLAYER " + player + " TURN";
+}
+
+
+/* NEW GAME */
+
+function newGame(){
+
+    board = ["","","","","","","","",""];
+
+    player = "X";
+
+    gameOver = false;
+
+    cells.forEach(cell=>{
+
+        cell.textContent = "";
+
+        cell.classList.remove(
+            "x",
+            "o",
+            "win"
+        );
+
+    });
+
+    document.getElementById("message")
+    .textContent = "";
+
+    document.getElementById("turn")
+    .textContent = "? PLAYER X TURN";
+}
+
+
+/* RESET */
+
+function resetGame(){
+
+    scoreX = 0;
+    scoreO = 0;
+
+    document.getElementById("scoreX")
+    .textContent = "0";
+
+    document.getElementById("scoreO")
+    .textContent = "0";
+
+    newGame();
+}
+
+
+/* COLOR */
+
+function setColor(newColor,element){
+
+    color = newColor;
+
+    document.documentElement
+    .style.setProperty("--color",newColor);
+
+    document.querySelectorAll(".color")
+    .forEach(c=>{
+        c.classList.remove("active");
+    });
+
+    element.classList.add("active");
+
+    document.querySelectorAll(".x")
+    .forEach(c=>{
+        c.style.color = newColor;
+        c.style.textShadow =
+            "0 0 8px "+newColor+
+            ",0 0 25px "+newColor+
+            ",0 0 50px "+newColor;
+    });
+
+}
+
+</script>
+
+</body>
+</html>
+```
